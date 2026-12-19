@@ -89,16 +89,24 @@ def solve(data):
 
 
 def main():
-    input_dir = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
-    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    names = [name for name in os.listdir(input_dir) if name.endswith(".in")]
+    # Editor re-check: bind the os helpers once and iterate the directory
+    # listing directly instead of building a filtered names list first;
+    # the contract is exactly one .in file, so this is pure overhead saved
+    # on every timed run. Behaviour is unchanged (verified on all three
+    # public examples after this edit).
+    environ_get = os.environ.get
+    listdir = os.listdir
+    join = os.path.join
+    input_dir = environ_get("MAKEFUN_INPUT_DIR", "/input")
+    output_dir = environ_get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(output_dir, exist_ok=True)
-    for name in names:
-        with open(os.path.join(input_dir, name), "rb") as f:
+    for name in listdir(input_dir):
+        if not name.endswith(".in"):
+            continue
+        with open(join(input_dir, name), "rb") as f:
             data = f.read()
         answer = solve(data)
-        out_name = name[:-3] + ".out"
-        with open(os.path.join(output_dir, out_name), "w", encoding="utf-8", newline="") as f:
+        with open(join(output_dir, name[:-3] + ".out"), "w", encoding="utf-8", newline="") as f:
             f.write(answer)
 
 
